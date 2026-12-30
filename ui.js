@@ -61,7 +61,7 @@ $('#rows').onclick = e => { const t = e.target.closest('[data-id]'), v = e.targe
 
 // ---------- flat map ----------
 let map, drawn, street, meDot; const markers = {}, layers = {};
-const pinIcon = s => L.divIcon({className:'',html:`<div class="pin ${done[s.id]?'done':s.id==='start'?'home':''}">${s.extra?'+':STOPS.indexOf(s)+1}</div>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-12]});
+const pinIcon = s => L.divIcon({className:'',html:`<div class="pin ${done[s.id]?'done':s.id==='start'?'home':''}">${s.extra?'+':STOPS.indexOf(s)+1}</div>`,iconSize:[36,36],iconAnchor:[18,18],popupAnchor:[0,-12]});
 function refreshPins(){ if (!map) return; [...STOPS,EXTRA].forEach(s => { if (['park','d2start','checkout','return'].includes(s.id)) return;
   const h = `<b>${s.title}</b>${s.extra?'':clockOf(s.h).join(' ')+'. '}${s.meta||''}<br><a class="call" target="_blank" rel="noopener" href="${dirs(s.q)}">Directions</a>`;
   if (markers[s.id]) markers[s.id].setIcon(pinIcon(s)); else markers[s.id] = L.marker(s.ll,{icon:pinIcon(s),title:s.title}).addTo(map).bindPopup(h); }); }
@@ -73,7 +73,7 @@ function initMap(){ map = L.map('map',{zoomControl:false,zoomSnap:.25,minZoom:10
   drawn = drawnMap(map); street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}); setStyle(load('style','drawn'));
   STOPS.forEach((s,i) => i && LEGS[s.id] && L.polyline(LEGS[s.id].p,{color:s.day?'#b5652b':'#1b3fb8',weight:3.5,opacity:.8,dashArray:s.day?'1 7':'9 7'}).addTo(map));
   const far = () => map.getContainer().classList.toggle('far',map.getZoom()<13.5); map.on('zoomend',far); far();
-  ['food','cash','fuel'].forEach(k => { layers[k] = L.layerGroup(SPOTS.filter(s => s.k===k && s.ll).map(s => L.marker(s.ll,{zIndexOffset:-500,title:s.name,icon:L.divIcon({className:'',html:`<div class="pin sm ${k}">${ico(k)}</div>`,iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-11]})}).bindPopup(`<b>${s.name}</b>${s.note}<br><a class="call" target="_blank" rel="noopener" href="${dirs(s.q||s.name+' Diu')}">Directions</a>`))).addTo(map); });
+  ['food','cash','fuel'].forEach(k => { layers[k] = L.layerGroup(SPOTS.filter(s => s.k===k && s.ll).map(s => L.marker(s.ll,{zIndexOffset:-500,title:s.name,icon:L.divIcon({className:'',html:`<div class="pin sm ${k}">${ico(k)}</div>`,iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-11]})}).bindPopup(`<b>${s.name}</b>${s.note}<br><a class="call" target="_blank" rel="noopener" href="${dirs(s.q||s.name+' Diu')}">Directions</a>`))).addTo(map); });
   refreshPins(); drawMe(); }
 $('#fit').onclick = fitAll; $('#town').onclick = fitTown; $('#style').onclick = () => setStyle(map.hasLayer(drawn)?'street':'drawn');
 $$('[data-layer]').forEach(b => b.onclick = () => { const k = b.dataset.layer, l = layers[k]; if (map.hasLayer(l) && map.getZoom()>=13.5) map.removeLayer(l); else { l.addTo(map); if (map.getZoom()<13.5) k==='fuel' ? map.setView([20.7143,70.958],14,{animate:false}) : fitTown(); } b.setAttribute('aria-pressed',map.hasLayer(l)); });
@@ -102,10 +102,19 @@ document.addEventListener('visibilitychange', () => { if (wantMe) document.hidde
 const tel = n => 'tel:'+n.replace(/ /g,'');
 const phone = ([n,t]) => `<div class="line"><div><b>${esc(n)}</b><small>${t}</small></div><a class="call" href="${tel(t)}">Call</a></div>`;
 const spot = s => `<div class="line"><div><b>${s.name}</b><small>${s.note}</small></div><a class="call alt" target="_blank" rel="noopener" href="${dirs(s.q||s.name+' Diu')}">Go</a></div>`;
-let installEvt = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab==='kit') kit(); });
-const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-function kit(){ const ios = /iphone|ipad|ipod/i.test(navigator.userAgent); const of = k => SPOTS.filter(s => s.k===k).map(spot).join('');
-  $('#kit').innerHTML = `<h1>Kit</h1>${installed?'':`<button class="install" id="install"><b>Put this on your home screen</b>${installEvt?'Tap here to install.':ios?'In Safari: Share, then Add to Home Screen.':'In Chrome: menu, then Install app.'}</button>`}
+// ---------- download: phone's own install prompt when it has one, else clear steps ----------
+let installEvt = null, installed = matchMedia('(display-mode: standalone)').matches || !!navigator.standalone, saved = false;
+const getBtns = () => $$('[data-get]').forEach(b => { b.hidden = installed; b.onclick = getApp; });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+addEventListener('appinstalled', () => { installed = true; installEvt = null; $('#how').close(); getBtns(); say('Downloaded. Find Diu on your home screen.'); });
+function savedNote(){ $('#howO').textContent = saved ? 'Already saved on this phone, so it opens without internet.' : 'Still saving for offline use. Stay on internet a moment.'; }
+async function getApp(){ if (installEvt){ const e = installEvt; installEvt = null; try { await e.prompt(); await e.userChoice; return; } catch {} }
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints>1), chrome = /CriOS/.test(ua), other = ios && !/Safari/.test(ua);
+  $('#howS').innerHTML = (ios ? [...(other?['Open this page in <b>Chrome</b> or <b>Safari</b> first.']:[]),chrome?'Tap <b>Share</b>, the square with an up arrow, beside the web address.':'Tap <b>Share</b>, the square with an up arrow. On newer iPhones it is inside the <b>•••</b> button.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>, then open Diu once from its new icon.'] : ['Open this page in <b>Chrome</b>.','Tap the <b>⋮</b> menu at the top right.','Tap <b>Install app</b> or <b>Add to Home screen</b>.','Open Diu once from its new icon.']).map(x => `<li><span>${x}</span></li>`).join('');
+  savedNote(); $('#how').showModal(); }
+$('#howX').onclick = () => $('#how').close();
+function kit(){ const of = k => SPOTS.filter(s => s.k===k).map(spot).join('');
+  $('#kit').innerHTML = `<h1>Kit</h1>${installed?'':`<button class="getapp" data-get>${ico('get')}Download app</button>`}
   <h2>Pack</h2>${[...PACK,...custom].map((t,i) => `<button class="pack ${pack[t]?'on':''}" data-i="${i}" aria-pressed="${!!pack[t]}"><span class="slot">${pack[t]?TILE:''}</span>${esc(t)}</button>`).join('')}<div class="add"><input id="newItem" aria-label="Add an item" placeholder="Something else"><button class="call" id="addItem">Add</button></div>
   <h2>Dream Vision Guest House</h2>${phone(['Front desk, day and night','+91 99094 36079'])}<div class="line"><div><b>Dr. Kelkar Road</b><small>Opposite Telephone Exchange (BSNL), Diu 362520</small></div><a class="call alt" target="_blank" rel="noopener" href="${dirs(HOME_Q)}">Go</a></div>
   <ul class="text"><li>Check in from 12 PM, out by 10 AM.</li><li>Quiet hours 11 PM to 7 AM.</li><li>No meals, plates or cutlery. Swiggy delivers.</li><li>Free drinking water and Wi-Fi in the common area.</li><li>Parking is not supervised, so lock the scooty.</li></ul>
@@ -115,7 +124,7 @@ function kit(){ const ios = /iphone|ipad|ipod/i.test(navigator.userAgent); const
   <p class="text">Based on the Dream Vision Guest House guide. Map data © OpenStreetMap contributors. Finished stops are saved on this phone only.</p>
   <button class="quiet" id="replay">Replay the opening</button><button class="quiet" id="clearPack">Clear packing</button>`;
   $('#addItem').onclick = () => { const v = $('#newItem').value.trim(); if (!v) return; if (![...PACK,...custom].includes(v)) custom.push(v); save('custom',custom); keep(kit); }; $('#newItem').onkeydown = e => { if (e.key==='Enter') $('#addItem').click(); };
-  $('#clearPack').onclick = () => { pack={}; save('pack',pack); keep(kit); }; $('#replay').onclick = () => { show('tour'); intro(); }; const b = $('#install'); if (b) b.onclick = () => installEvt && installEvt.prompt(); }
+  $('#clearPack').onclick = () => { pack={}; save('pack',pack); keep(kit); }; $('#replay').onclick = () => { show('tour'); intro(); }; getBtns(); }
 const keep = f => { const y = $('#kit').scrollTop; f(); $('#kit').scrollTop = y; };
 $('#kit').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const t = [...PACK,...custom][b.dataset.i]; pack[t] ? delete pack[t] : pack[t]=true; save('pack',pack); keep(kit); });
 
@@ -131,5 +140,6 @@ function intro(){ const el = $('#intro'); el.hidden = false; el.classList.remove
 
 if (scene) scene.jump(cur);
 paint(); show(scene?'tour':'list'); if (!load('seen',0) && scene) intro();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.ready.then(() => { saved = true; savedNote(); }); }
+getBtns();
 window.__diu = {scene:() => scene, visit, STOPS};

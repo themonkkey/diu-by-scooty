@@ -1,4 +1,4 @@
-const V = 'diu24-v15';
+const V = 'diu24-v17';
 const CORE = ["./", "index.html", "style.css", "ui.js", "data.js", "geo.js", "routes.js", "map-art.js", "scene.js", "lib/leaflet.js", "lib/leaflet.css", "lib/marcellus.woff2", "lib/hanken.woff2", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

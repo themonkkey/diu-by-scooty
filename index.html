@@ -29,6 +29,7 @@
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></symbol>
     <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+    <symbol id="i-get" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 </svg>
 
@@ -38,6 +39,7 @@
   <div id="pins"></div>
   <div class="track" id="track" role="img"></div>
   <button class="round gps ride" aria-pressed="false" aria-label="Show where I am"><svg><use href="#i-me"/></svg></button>
+  <button class="getapp" data-get hidden><svg><use href="#i-get"/></svg>Download</button>
   <div class="near"><button id="nearBtn" aria-expanded="false" aria-controls="spotBtns">Nearby</button>
     <div id="spotBtns" hidden><button data-k="food" aria-pressed="false"><svg><use href="#i-food"/></svg>Food</button><button data-k="cash" aria-pressed="false"><svg><use href="#i-cash"/></svg>Cash</button><button data-k="fuel" aria-pressed="false"><svg><use href="#i-fuel"/></svg>Fuel</button></div></div>
   <article class="sheet" id="sheet">
@@ -68,7 +70,8 @@
 </nav>
 
 <div id="say" role="status" hidden></div>
-<div id="intro" hidden><div class="foot"><h1 class="sr">Diu</h1><p>One island, one scooty,<br>twenty-five hours.</p><button id="begin">Begin</button></div></div>
+<dialog id="how" aria-labelledby="howT"><h2 id="howT">Download Diu</h2><ol id="howS"></ol><p id="howO"></p><button id="howX">Got it</button></dialog>
+<div id="intro" hidden><div class="foot"><h1 class="sr">Diu</h1><p>One island, one scooty,<br>twenty-five hours.</p><button id="begin">Begin</button><button class="getapp" data-get hidden><svg><use href="#i-get"/></svg>Download app</button></div></div>
 
 <script src="geo.js"></script><script src="routes.js"></script><script src="data.js"></script>
 <script src="lib/leaflet.js"></script><script src="map-art.js"></script>

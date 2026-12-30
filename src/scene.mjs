@@ -260,7 +260,7 @@ export function createScene(canvas, {onFrame}){
   let running=false, last=0, slow=0, frames=0;
   function loop(ts){ if (!running) return; requestAnimationFrame(loop); const dt=Math.min(.05,(ts-last)/1000||.016); const real=ts-last; last=ts; step(dt); onFrame&&onFrame(st,!!fly,cur.night);
     if (real<400 && ++frames>30){ slow=slow*.94+real*.06; if (frames%45===0 && slow>42){ if (dpr>1){ dpr=Math.max(1,dpr-.35); R.setPixelRatio(dpr); size(); slow=20; } else if (mirrorOn>1){ mirrorOn=1; slow=20; } else if (filmOn){ filmOn=false; slow=20; } else if (mirrorOn){ mirrorOn=0; U.uRefOn.value=0; slow=20; } else if (sun.shadow.mapSize.x>1024){ sun.shadow.mapSize.set(1024,1024); sun.shadow.map?.dispose(); sun.shadow.map=null; slow=20; } } } }
-  function size(){ const w=canvas.clientWidth,h=canvas.clientHeight; if (!w||!h) return; R.setSize(w,h,false); post.size(Math.round(w*dpr),Math.round(h*dpr)); rt.setSize(Math.round(w*dpr*.5),Math.round(h*dpr*.5)); cam.aspect=w/h; cam.fov = w/h<.75?74:52; cam.setViewOffset(w,h,0,h*.15,w,h); }
+  function size(){ const w=canvas.clientWidth,h=canvas.clientHeight; if (!w||!h) return; R.setSize(w,h,false); post.size(Math.round(w*dpr),Math.round(h*dpr)); rt.setSize(Math.round(w*dpr*.5),Math.round(h*dpr*.5)); cam.aspect=w/h; cam.fov = w/h<.75?74:52; cam.setViewOffset(w,h,0,h*(h<620?.25:.15),w,h); }
   addEventListener('resize', size);
   // drag to look around, pinch or wheel to zoom
   const pts=new Map(); let pd=0;
