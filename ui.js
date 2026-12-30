@@ -114,7 +114,7 @@ async function getApp(){ if (installEvt){ const e = installEvt; installEvt = nul
   savedNote(); $('#how').showModal(); }
 $('#howX').onclick = () => $('#how').close();
 function kit(){ const of = k => SPOTS.filter(s => s.k===k).map(spot).join('');
-  $('#kit').innerHTML = `<h1>Kit</h1>${installed?'':`<button class="getapp" data-get>${ico('get')}Download app</button>`}
+  $('#kit').innerHTML = `<h1>Kit</h1>${installed?'<p class="text">App is installed on this phone and opens without internet.</p>':`<button class="getapp" data-get>${ico('get')}Download app</button>`}
   <h2>Pack</h2>${[...PACK,...custom].map((t,i) => `<button class="pack ${pack[t]?'on':''}" data-i="${i}" aria-pressed="${!!pack[t]}"><span class="slot">${pack[t]?TILE:''}</span>${esc(t)}</button>`).join('')}<div class="add"><input id="newItem" aria-label="Add an item" placeholder="Something else"><button class="call" id="addItem">Add</button></div>
   <h2>Dream Vision Guest House</h2>${phone(['Front desk, day and night','+91 99094 36079'])}<div class="line"><div><b>Dr. Kelkar Road</b><small>Opposite Telephone Exchange (BSNL), Diu 362520</small></div><a class="call alt" target="_blank" rel="noopener" href="${dirs(HOME_Q)}">Go</a></div>
   <ul class="text"><li>Check in from 12 PM, out by 10 AM.</li><li>Quiet hours 11 PM to 7 AM.</li><li>No meals, plates or cutlery. Swiggy delivers.</li><li>Free drinking water and Wi-Fi in the common area.</li><li>Parking is not supervised, so lock the scooty.</li></ul>

@@ -1,10 +1,16 @@
-const V = 'diu24-v17';
+const V = 'diu24-v18';
 const CORE = ["./", "index.html", "style.css", "ui.js", "data.js", "geo.js", "routes.js", "map-art.js", "scene.js", "lib/leaflet.js", "lib/leaflet.css", "lib/marcellus.woff2", "lib/hanken.woff2", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'tiles').map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(async ks => {
+    const old = ks.filter(k => k !== V && k !== 'tiles');
+    await Promise.all(old.map(k => caches.delete(k)));
+    await self.clients.claim();
+    // an older version is on screen: reload it once so the new one shows (not awaited, or it would block itself)
+    if (old.length) self.clients.matchAll({type: 'window'}).then(cs => cs.forEach(c => c.navigate(c.url).catch(() => {})));
+  }));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
@@ -17,7 +23,7 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;
   // app shell: cached copy first (fast on weak signal), refresh in background
-  const fresh = fetch(e.request).then(r => {
+  const fresh = fetch(e.request.url, {cache: 'no-cache'}).then(r => {
     if (r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); }
     return r;
   });
