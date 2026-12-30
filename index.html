@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diu by scooty</title>
+<meta name="theme-color" content="#0a1533">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Diu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tile" viewBox="0 0 40 40"><path fill="#f6f8fc" d="M0 0h40v40H0z"/><g fill="#1436a8"><path d="M0 0h13A13 13 0 010 13zM40 0v13A13 13 0 0127 0zM40 40H27a13 13 0 0113-13zM0 40V27a13 13 0 0113 13z"/><path d="M20 3q6 8 0 14-6-6 0-14zM20 37q-6-8 0-14 6 6 0 14zM3 20q8-6 14 0-6 6-14 0zM37 20q-8 6-14 0 6-6 14 0z"/></g><path fill="#5f8df0" d="M11 11q7 0 7 7-7 0-7-7zM29 11q0 7-7 7 0-7 7-7zM29 29q-7 0-7-7 7 0 7 7zM11 29q0-7 7-7 0 7-7 7z"/><circle cx="20" cy="20" r="3.2" fill="#ffc21a"/></symbol>
+      <symbol id="i-ride" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="2.7"/><circle cx="18.5" cy="17.5" r="2.7"/><path d="M8.2 17.5h7.4L17 9l-1-4h-2.5M3 13.5q1-3 4-3h5l1.5 4.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM4 14h6v6H4zM14 6h6M14 9h4M14 16h6M14 19h4"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+    <symbol id="i-kit" viewBox="0 0 24 24"><path d="M5 9q0-3 3-3h8q3 0 3 3v11H5zM9 6V3h6v3M5 13h14M10 13v3h4v-3"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v18M4 3v5q0 3 3 3t3-3V3M17 21V3q-4 2-4 8 0 3 4 3"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 6q0 4-4 4M17 6q0 4 4 4M7 18q0-4-4-4M17 18q0-4 4-4"/><circle cx="12" cy="12" r="2.3"/></symbol>
+    <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 21V5q0-2 2-2h6q2 0 2 2v16M3 21h12M7 7h4v4H7zM14 12h2q2 0 2 2v3q0 1.7 1.5 1.7T21 17V9l-3-3"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></symbol>
+    <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+</svg>
+
+<section id="tour" class="view">
+  <canvas id="scene" aria-label="3D view of Diu. Drag to look around."></canvas>
+  <div class="shade" aria-hidden="true"></div>
+  <div id="pins"></div>
+  <div class="track" id="track" role="img"></div>
+  <button class="round gps ride" aria-pressed="false" aria-label="Show where I am"><svg><use href="#i-me"/></svg></button>
+  <div class="near"><button id="nearBtn" aria-expanded="false" aria-controls="spotBtns">Nearby</button>
+    <div id="spotBtns" hidden><button data-k="food" aria-pressed="false"><svg><use href="#i-food"/></svg>Food</button><button data-k="cash" aria-pressed="false"><svg><use href="#i-cash"/></svg>Cash</button><button data-k="fuel" aria-pressed="false"><svg><use href="#i-fuel"/></svg>Fuel</button></div></div>
+  <article class="sheet" id="sheet">
+    <div class="spotcard" id="spotCard" hidden></div>
+    <div class="when"><div class="clock" id="clock"><b></b><i></i></div>
+      <div class="step"><button id="prev" aria-label="Previous stop"><svg><use href="#i-prev"/></svg></button><button id="next" aria-label="Next stop"><svg><use href="#i-next"/></svg></button></div></div>
+    <div class="words" id="words" aria-live="polite"></div>
+    <div class="acts"><a class="go" id="go" target="_blank" rel="noopener">Directions</a><button class="done" id="done"><span class="seal" id="seal"></span><span id="doneTxt">Done</span></button></div>
+  </article>
+</section>
+
+<section id="list" class="view page" hidden><header><h1>Plan</h1><p id="listSub"></p></header><div id="rows"></div></section>
+
+<section id="map2d" class="view" hidden>
+  <div id="map"></div>
+  <button class="round gps" aria-pressed="false" aria-label="Show where I am"><svg><use href="#i-me"/></svg></button>
+  <div class="mapctl"><div class="seg"><button id="fit">Island</button><button id="town">Town</button><button id="style">Streets</button></div>
+    <div class="seg"><button data-layer="food" aria-pressed="true"><svg><use href="#i-food"/></svg>Food</button><button data-layer="cash" aria-pressed="true"><svg><use href="#i-cash"/></svg>Cash</button><button data-layer="fuel" aria-pressed="true"><svg><use href="#i-fuel"/></svg>Fuel</button></div></div>
+</section>
+
+<section id="kit" class="view page" hidden></section>
+
+<nav aria-label="Sections">
+  <button data-tab="tour"><svg><use href="#i-ride"/></svg>Ride</button>
+  <button data-tab="list"><svg><use href="#i-list"/></svg>Plan</button>
+  <button data-tab="map2d"><svg><use href="#i-map"/></svg>Map</button>
+  <button data-tab="kit"><svg><use href="#i-kit"/></svg>Kit</button>
+</nav>
+
+<div id="say" role="status" hidden></div>
+<div id="intro" hidden><div class="foot"><h1 class="sr">Diu</h1><p>One island, one scooty,<br>twenty-five hours.</p><button id="begin">Begin</button></div></div>
+
+<script src="geo.js"></script><script src="routes.js"></script><script src="data.js"></script>
+<script src="lib/leaflet.js"></script><script src="map-art.js"></script>
+<script src="scene.js"></script><script src="ui.js"></script>
+</body>
+</html>
